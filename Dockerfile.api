@@ -1,0 +1,22 @@
+# Use official Node.js LTS image
+FROM node:20-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files and install only prod deps
+COPY package.json package-lock.json* pnpm-lock.yaml* yarn.lock* ./
+RUN npm install --production || pnpm install --prod || yarn install --production
+
+# Copy server code
+COPY server ./server
+COPY tsconfig.json ./tsconfig.json
+
+# Install ts-node for running TS directly (or transpile in build step)
+RUN npm install ts-node typescript
+
+# Expose port
+EXPOSE 4000
+
+# Start API
+CMD [ "npx", "ts-node", "--transpile-only", "server/index.ts" ]
